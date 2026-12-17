@@ -235,7 +235,9 @@ function ensure(e,box){
  if(!EX[e].blob)return Promise.resolve(false);
  if(!LOADING[e])LOADING[e]=(async()=>{
   try{
-   const r=await fetch(EX[e].blob);if(!r.ok)throw new Error(r.status);
+   let r=await fetch(EX[e].blob);
+   if(!r.ok&&EX[e].blob.startsWith('pdf/'))r=await fetch(EX[e].blob.slice(4));
+   if(!r.ok)throw new Error(r.status);
    const total=+r.headers.get('Content-Length')||0,rd=r.body.getReader(),parts=[];let got=0;
    for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;
     document.querySelectorAll(`[data-load="${e}"]`).forEach(el=>el.textContent=`問題を読み込んでいます… ${(got/1048576).toFixed(1)}MB${total?' / '+(total/1048576).toFixed(1)+'MB':''}`)}
